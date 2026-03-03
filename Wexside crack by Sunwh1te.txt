@@ -1,0 +1,951 @@
+local player = game.Players.LocalPlayer
+local userInputService = game:GetService("UserInputService")
+local runService = game:GetService("RunService")
+local camera = workspace.CurrentCamera
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "WexsideGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 540, 0, 350)
+mainFrame.Position = UDim2.new(0.5, -270, 0.5, -175)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 14)
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(0, 120, 0, 40)
+titleLabel.Position = UDim2.new(0, 10, 0, 10)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "wexside"
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextSize = 32
+titleLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = mainFrame
+
+local titleLine = Instance.new("Frame")
+titleLine.Size = UDim2.new(0, 2, 0, 40)
+titleLine.Position = UDim2.new(0, 135, 0, 10)
+titleLine.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+titleLine.BorderSizePixel = 0
+titleLine.Parent = mainFrame
+
+local tabsFrame = Instance.new("Frame")
+tabsFrame.Size = UDim2.new(0, 360, 0, 40)
+tabsFrame.Position = UDim2.new(1, -370, 0, 10)
+tabsFrame.BackgroundTransparency = 1
+tabsFrame.Parent = mainFrame
+
+local function createTab(name, pos)
+    local tab = Instance.new("TextButton")
+    tab.Size = UDim2.new(0, 110, 1, 0)
+    tab.Position = pos
+    tab.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+    tab.BorderSizePixel = 0
+    tab.Text = name
+    tab.Font = Enum.Font.GothamSemibold
+    tab.TextSize = 20
+    tab.TextColor3 = Color3.fromRGB(180, 180, 180)
+    Instance.new("UICorner", tab).CornerRadius = UDim.new(0, 10)
+    tab.Parent = tabsFrame
+    return tab
+end
+
+local themesTab = createTab("Themes", UDim2.new(0, 0, 0, 0))
+local movementTab = createTab("Movement", UDim2.new(0, 120, 0, 0))
+local combatTab = createTab("Combat", UDim2.new(0, 240, 0, 0))
+
+local contentFrame = Instance.new("Frame")
+contentFrame.Size = UDim2.new(1, -20, 0, 250)
+contentFrame.Position = UDim2.new(0, 10, 0, 60)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- THEMES
+local themesContent = Instance.new("Frame")
+themesContent.Size = UDim2.new(1, 0, 1, 0)
+themesContent.BackgroundTransparency = 1
+themesContent.Visible = false
+themesContent.Parent = contentFrame
+
+local themes = {
+    {Name = "Dark", Background = Color3.fromRGB(20, 20, 20), Primary = Color3.fromRGB(100, 120, 140)},
+    {Name = "Light", Background = Color3.fromRGB(245, 245, 245), Primary = Color3.fromRGB(90, 110, 140)},
+    {Name = "Red", Background = Color3.fromRGB(50, 20, 20), Primary = Color3.fromRGB(140, 60, 60)},
+}
+
+local function applyTheme(theme)
+    mainFrame.BackgroundColor3 = theme.Background
+    for _, tab in pairs({themesTab, movementTab, combatTab}) do
+        tab.BackgroundColor3 = theme.Primary
+    end
+    titleLabel.TextColor3 = theme.Primary
+    titleLine.BackgroundColor3 = theme.Primary
+    if flyButton then flyButton.BackgroundColor3 = theme.Primary end
+    if noclipButton then noclipButton.BackgroundColor3 = theme.Primary end
+    if speedBoostSlider then speedBoostSlider.BackgroundColor3 = theme.Primary end
+    if aimbotToggle then aimbotToggle.BackgroundColor3 = theme.Primary end
+    if flyBindButton then flyBindButton.BackgroundColor3 = theme.Primary end
+    if noclipBindButton then noclipBindButton.BackgroundColor3 = theme.Primary end
+    if aimbotBindButton then aimbotBindButton.BackgroundColor3 = theme.Primary end
+end
+
+for i, theme in ipairs(themes) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 100, 0, 40)
+    btn.Position = UDim2.new(0, 10 + (i - 1) * 110, 0, 60)
+    btn.BackgroundColor3 = theme.Primary
+    btn.Text = theme.Name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 20
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    btn.Parent = themesContent
+    btn.MouseButton1Click:Connect(function()
+        applyTheme(theme)
+    end)
+end
+
+-- MOVEMENT
+local movementContent = Instance.new("Frame")
+movementContent.Size = UDim2.new(1, 0, 1, 0)
+movementContent.BackgroundTransparency = 1
+movementContent.Visible = false
+movementContent.Parent = contentFrame
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(0, 150, 0, 40)
+flyButton.Position = UDim2.new(0, 10, 0, 10)
+flyButton.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+flyButton.Text = "Fly: OFF"
+flyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyButton.Font = Enum.Font.GothamSemibold
+flyButton.TextSize = 24
+flyButton.Parent = movementContent
+
+local noclipButton = Instance.new("TextButton")
+noclipButton.Size = UDim2.new(0, 150, 0, 40)
+noclipButton.Position = UDim2.new(0, 10, 0, 60)
+noclipButton.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+noclipButton.Text = "Noclip: OFF"
+noclipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+noclipButton.Font = Enum.Font.GothamSemibold
+noclipButton.TextSize = 24
+noclipButton.Parent = movementContent
+
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(0, 150, 0, 30)
+speedLabel.Position = UDim2.new(0, 10, 0, 110)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Text = "Speed Boost: 16"
+speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedLabel.Font = Enum.Font.GothamSemibold
+speedLabel.TextSize = 20
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Parent = movementContent
+
+local speedBoostSlider = Instance.new("TextBox")
+speedBoostSlider.Size = UDim2.new(0, 150, 0, 40)
+speedBoostSlider.Position = UDim2.new(0, 10, 0, 140)
+speedBoostSlider.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+speedBoostSlider.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBoostSlider.Font = Enum.Font.GothamSemibold
+speedBoostSlider.TextSize = 24
+speedBoostSlider.Text = "16"
+speedBoostSlider.ClearTextOnFocus = false
+Instance.new("UICorner", speedBoostSlider).CornerRadius = UDim.new(0, 8)
+speedBoostSlider.Parent = movementContent
+
+local function createBindButton(name, defaultKey)
+    local bind = {Key = defaultKey}
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 140, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 20
+    btn.Text = name .. ": " .. bind.Key.Name
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    btn.MouseButton1Click:Connect(function()
+        btn.Text = name .. ": Press key..."
+        local conn
+        conn = userInputService.InputBegan:Connect(function(input, gpe)
+            if not gpe and input.KeyCode ~= Enum.KeyCode.Unknown then
+                bind.Key = input.KeyCode
+                btn.Text = name .. ": " .. bind.Key.Name
+                conn:Disconnect()
+            end
+        end)
+    end)
+
+    return btn, bind
+end
+
+local flyBindButton, flyBind = createBindButton("Fly", Enum.KeyCode.F)
+local noclipBindButton, noclipBind = createBindButton("Noclip", Enum.KeyCode.N)
+
+flyBindButton.Parent = movementContent
+flyBindButton.Position = UDim2.new(0, 180, 0, 10)
+noclipBindButton.Parent = movementContent
+noclipBindButton.Position = UDim2.new(0, 180, 0, 60)
+
+-- COMBAT
+local combatContent = Instance.new("Frame")
+combatContent.Size = UDim2.new(1, 0, 1, 0)
+combatContent.BackgroundTransparency = 1
+combatContent.Visible = false
+combatContent.Parent = contentFrame
+
+local aimbotToggle = Instance.new("TextButton")
+aimbotToggle.Size = UDim2.new(0, 140, 0, 40)
+aimbotToggle.Position = UDim2.new(0, 10, 0, 10)
+aimbotToggle.BackgroundColor3 = Color3.fromRGB(140, 60, 60)
+aimbotToggle.Text = "Aimbot: OFF"
+aimbotToggle.Font = Enum.Font.GothamSemibold
+aimbotToggle.TextSize = 22
+aimbotToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+aimbotToggle.Parent = combatContent
+
+local aimbotBindButton, aimbotBind = createBindButton("Aimbot", Enum.KeyCode.G)
+aimbotBindButton.Parent = combatContent
+aimbotBindButton.Position = UDim2.new(0, 180, 0, 10)
+
+local aimbotEnabled = false
+local flyEnabled = false
+local noclipEnabled = false
+local bv, bg
+
+local function toggleFly()
+    local char = player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChild("Humanoid")
+    if not (hrp and hum) then return end
+    flyEnabled = not flyEnabled
+    flyButton.Text = "Fly: " .. (flyEnabled and "ON" or "OFF")
+    if flyEnabled then
+        hum.PlatformStand = true
+        bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+        bv.P = 10000
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.Parent = hrp
+
+        bg = Instance.new("BodyGyro")
+        bg.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
+        bg.P = 5000
+        bg.Parent = hrp
+    else
+        hum.PlatformStand = false
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+    end
+end
+
+local function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    noclipButton.Text = "Noclip: " .. (noclipEnabled and "ON" or "OFF")
+end
+
+local function toggleAimbot()
+    aimbotEnabled = not aimbotEnabled
+    aimbotToggle.Text = "Aimbot: " .. (aimbotEnabled and "ON" or "OFF")
+end
+
+flyButton.MouseButton1Click:Connect(toggleFly)
+noclipButton.MouseButton1Click:Connect(toggleNoclip)
+aimbotToggle.MouseButton1Click:Connect(toggleAimbot)
+
+-- Tabs switching
+local function selectTab(tab)
+    themesContent.Visible = false
+    movementContent.Visible = false
+    combatContent.Visible = false
+    tab.Visible = true
+
+    themesTab.BackgroundColor3 = (tab == themesContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+    movementTab.BackgroundColor3 = (tab == movementContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+    combatTab.BackgroundColor3 = (tab == combatContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+end
+
+themesTab.MouseButton1Click:Connect(function() selectTab(themesContent) end)
+movementTab.MouseButton1Click:Connect(function() selectTab(movementContent) end)
+combatTab.MouseButton1Click:Connect(function() selectTab(combatContent) end)
+
+selectTab(themesContent)
+
+-- RunService loop: fly, noclip, speed, aimbot logic
+runService.RenderStepped:Connect(function()
+    local char = player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChild("Humanoid")
+
+    -- Fly logic
+    if flyEnabled and hrp and bv and bg then
+        local camCF = camera.CFrame
+        local direction = Vector3.new(0, 0, 0)
+        if userInputService:IsKeyDown(Enum.KeyCode.W) then direction += camCF.LookVector end
+        if userInputService:IsKeyDown(Enum.KeyCode.S) then direction -= camCF.LookVector end
+        if userInputService:IsKeyDown(Enum.KeyCode.A) then direction -= camCF.RightVector end
+        if userInputService:IsKeyDown(Enum.KeyCode.D) then direction += camCF.RightVector end
+        if userInputService:IsKeyDown(Enum.KeyCode.Space) then direction += camCF.UpVector end
+        if userInputService:IsKeyDown(Enum.KeyCode.LeftShift) then direction -= camCF.UpVector end
+        bv.Velocity = direction.Magnitude > 0 and direction.Unit * 120 or Vector3.new(0, 0, 0)
+        bg.CFrame = camCF
+    end
+
+    -- Noclip logic
+    if noclipEnabled and char then
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+
+    -- Speed boost logic
+    if hum then
+        local speedValue = tonumber(speedBoostSlider.Text)
+        if speedValue and speedValue >= 1 and speedValue <= 10000 then
+            hum.WalkSpeed = speedValue
+            speedLabel.Text = "Speed Boost: " .. speedValue
+        else
+            hum.WalkSpeed = 16
+            speedLabel.Text = "Speed Boost: 16 (default)"
+        end
+    end
+
+    -- Aimbot logic
+    if aimbotEnabled then
+        local closest, minDist = nil, math.huge
+        local mousePos = userInputService:GetMouseLocation()
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                local pos, onScreen = camera:WorldToViewportPoint(plr.Character.HumanoidRootPart.Position)
+                if onScreen then
+                    local dist = (Vector2.new(pos.X, pos.Y) - Vector2.new(mousePos.X, mousePos.Y)).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        closest = plr.Character.HumanoidRootPart
+                    end
+                end
+            end
+        end
+        if closest then
+            local camPos = camera.CFrame.Position
+            camera.CFrame = CFrame.new(camPos, closest.Position)
+        end
+    end
+end)
+
+-- Keybinds from buttons and keys
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == flyBind.Key then
+        toggleFly()
+    elseif input.KeyCode == noclipBind.Key then
+        toggleNoclip()
+    elseif input.KeyCode == aimbotBind.Key then
+        toggleAimbot()
+    elseif input.KeyCode == Enum.KeyCode.Insert then
+        screenGui.Enabled = not screenGui.Enabled
+    end
+end)
+
+-- Respawn handling: reparent GUI on character respawn
+player.CharacterAdded:Connect(function()
+    wait(1)
+    screenGui.Parent = player:WaitForChild("PlayerGui")
+end)
+mainFrame.Size = UDim2.new(0, 900, 0, 500)
+mainFrame.Position = UDim2.new(0.5, -450, 0.5, -250)
+-- Меняем позицию tabsFrame, чтобы вкладки были рядом с "wexside"
+tabsFrame.Position = UDim2.new(0, 140, 0, 10)
+tabsFrame.Size = UDim2.new(0, 360, 0, 40)  -- оставим ширину, можно подкорректировать если нужно
+-- (Предполагаю, что остальной GUI у тебя уже есть, покажу только добавление вкладки Visual с Box ESP)
+
+-- Добавляем вкладку Visual (если не добавлена)
+local visualTab = createTab("Visual", UDim2.new(0, 360, 0, 0)) -- рядом с Combat
+visualTab.Parent = tabsFrame
+
+-- Создаём Frame для содержимого Visual вкладки
+local visualContent = Instance.new("Frame")
+visualContent.Size = UDim2.new(1, 0, 1, 0)
+visualContent.BackgroundTransparency = 1
+visualContent.Visible = false
+visualContent.Parent = contentFrame
+
+-- Кнопка включения Box ESP
+local boxESPEnabledToggle = Instance.new("TextButton")
+boxESPEnabledToggle.Size = UDim2.new(0, 140, 0, 40)
+boxESPEnabledToggle.Position = UDim2.new(0, 10, 0, 10)
+boxESPEnabledToggle.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+boxESPEnabledToggle.Text = "Box ESP: OFF"
+boxESPEnabledToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+boxESPEnabledToggle.Font = Enum.Font.GothamSemibold
+boxESPEnabledToggle.TextSize = 22
+boxESPEnabledToggle.Parent = visualContent
+
+-- Цвета для выбора бокса
+local boxColors = {
+    {Name = "Blue", Color = Color3.fromRGB(0, 120, 255)},
+    {Name = "Red", Color = Color3.fromRGB(255, 0, 0)},
+    {Name = "Yellow", Color = Color3.fromRGB(255, 255, 0)},
+    {Name = "Green", Color = Color3.fromRGB(0, 255, 0)},
+}
+
+local selectedBoxColor = boxColors[1].Color
+
+local function createColorButton(color, pos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 60, 0, 30)
+    btn.Position = pos
+    btn.BackgroundColor3 = color
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.BorderSizePixel = 1
+    btn.Parent = visualContent
+    return btn
+end
+
+local startX = 160
+for i, col in ipairs(boxColors) do
+    local btn = createColorButton(col.Color, UDim2.new(0, startX + (i-1)*70, 0, 15))
+    btn.MouseButton1Click:Connect(function()
+        selectedBoxColor = col.Color
+        -- Обновим цвет у всех активных ESP
+        for _, billboards in pairs(espBillboards) do
+            for _, gui in pairs(billboards) do
+                gui.Frame.BackgroundColor3 = selectedBoxColor
+            end
+        end
+    end)
+end
+
+local boxESPEnabled = false
+local espBillboards = {}
+
+-- Функция создания BillboardGui с рамкой
+local function createBoxBillboard(character)
+    if not character then return end
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    -- BillboardGui
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "BoxESP"
+    billboard.Adornee = hrp
+    billboard.Size = UDim2.new(4, 0, 6, 0) -- регулируй размер рамки
+    billboard.AlwaysOnTop = true
+    billboard.Enabled = true
+
+    -- Frame — рамка
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.BackgroundColor3 = selectedBoxColor
+    frame.BackgroundTransparency = 0.5
+    frame.BorderSizePixel = 2
+    frame.BorderColor3 = selectedBoxColor
+    frame.Parent = billboard
+
+    billboard.Parent = player:WaitForChild("PlayerGui")
+
+    return billboard, frame
+end
+
+boxESPEnabledToggle.MouseButton1Click:Connect(function()
+    boxESPEnabled = not boxESPEnabled
+    boxESPEnabledToggle.Text = "Box ESP: " .. (boxESPEnabled and "ON" or "OFF")
+
+    if not boxESPEnabled then
+        -- Удаляем все BillboardGui
+        for plr, guis in pairs(espBillboards) do
+            for _, gui in pairs(guis) do
+                gui:Destroy()
+            end
+        end
+        espBillboards = {}
+    else
+        -- Обновим все
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                local gui, frame = createBoxBillboard(plr.Character)
+                if gui then
+                    espBillboards[plr] = {gui, frame}
+                end
+            end
+        end
+    end
+end)
+
+-- Обновление ESP при появлении новых игроков и их персонажей
+game.Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function(char)
+        if boxESPEnabled and plr ~= player then
+            wait(1)
+            if espBillboards[plr] then
+                for _, gui in pairs(espBillboards[plr]) do gui:Destroy() end
+                espBillboards[plr] = nil
+            end
+            local gui, frame = createBoxBillboard(char)
+            if gui then
+                espBillboards[plr] = {gui, frame}
+            end
+        end
+    end)
+end)
+
+game.Players.PlayerRemoving:Connect(function(plr)
+    if espBillboards[plr] then
+        for _, gui in pairs(espBillboards[plr]) do gui:Destroy() end
+        espBillboards[plr] = nil
+    end
+end)
+
+-- Обновление цветов у активных ESP (если ты меняешь цвет с кнопок)
+
+-- Таб переключения, добавь visualContent и visualTab в существующую функцию переключения вкладок:
+
+local function selectTab(tab)
+    themesContent.Visible = false
+    movementContent.Visible = false
+    combatContent.Visible = false
+    visualContent.Visible = false
+
+    tab.Visible = true
+
+    themesTab.BackgroundColor3 = (tab == themesContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+    movementTab.BackgroundColor3 = (tab == movementContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+    combatTab.BackgroundColor3 = (tab == combatContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+    visualTab.BackgroundColor3 = (tab == visualContent) and Color3.fromRGB(100, 120, 140) or Color3.fromRGB(55, 55, 55)
+end
+
+themesTab.MouseButton1Click:Connect(function() selectTab(themesContent) end)
+movementTab.MouseButton1Click:Connect(function() selectTab(movementContent) end)
+combatTab.MouseButton1Click:Connect(function() selectTab(combatContent) end)
+visualTab.MouseButton1Click:Connect(function() selectTab(visualContent) end)
+
+selectTab(themesContent)
+local alphaLabel = Instance.new("TextLabel")
+alphaLabel.Size = UDim2.new(0, 50, 0, 20) -- ширина 50, высота 20
+alphaLabel.Position = UDim2.new(1, -55, 1, -25) -- от правого нижнего края с небольшим отступом
+alphaLabel.BackgroundTransparency = 1
+alphaLabel.Text = "alpha"
+alphaLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+alphaLabel.Font = Enum.Font.GothamSemibold
+alphaLabel.TextSize = 18
+alphaLabel.TextXAlignment = Enum.TextXAlignment.Right
+alphaLabel.TextYAlignment = Enum.TextYAlignment.Bottom
+alphaLabel.Parent = mainFrame
+local outline = Instance.new("UIStroke")
+outline.Thickness = 2 -- Толщина обводки (можешь сделать 1 или 3)
+outline.Color = Color3.fromRGB(0, 120, 255) -- Синий цвет
+outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border -- Только по краю
+outline.Parent = mainFrame
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 14)
+local outline = Instance.new("UIStroke")
+outline.Thickness = 2
+outline.Color = Color3.fromRGB(0, 120, 255)
+outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+outline.Parent = mainFrame
+local spiderEnabled = false
+
+local spiderButton = Instance.new("TextButton")
+spiderButton.Size = UDim2.new(0, 150, 0, 40)
+spiderButton.Position = UDim2.new(0, 10, 0, 110)
+spiderButton.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+spiderButton.Text = "Spider: OFF"
+spiderButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+spiderButton.Font = Enum.Font.GothamSemibold
+spiderButton.TextSize = 24
+spiderButton.Parent = movementContent
+
+-- Создаем биндинг для Spider (по умолчанию P)
+local spiderBindButton, spiderBind = createBindButton("Spider", Enum.KeyCode.P)
+spiderBindButton.Parent = movementContent
+spiderBindButton.Position = UDim2.new(0, 180, 0, 110)
+local function toggleSpider()
+    spiderEnabled = not spiderEnabled
+    spiderButton.Text = "Spider: " .. (spiderEnabled and "ON" or "OFF")
+    if not spiderEnabled then
+        local char = player.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.PlatformStand = false
+        end
+    end
+end
+
+spiderButton.MouseButton1Click:Connect(toggleSpider)
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == flyBind.Key then
+        toggleFly()
+    elseif input.KeyCode == noclipBind.Key then
+        toggleNoclip()
+    elseif input.KeyCode == aimbotBind.Key then
+        toggleAimbot()
+    elseif input.KeyCode == spiderBind.Key then
+        toggleSpider()
+    elseif input.KeyCode == Enum.KeyCode.Insert then
+        screenGui.Enabled = not screenGui.Enabled
+    end
+end)
+runService.RenderStepped:Connect(function()
+    -- ... остальной код
+
+    -- Speed boost logic (как было)
+    if hum then
+        local speedValue = tonumber(speedBoostSlider.Text)
+        if speedValue and speedValue >= 1 and speedValue <= 10000 then
+            hum.WalkSpeed = speedValue
+            speedLabel.Text = "Speed Boost: " .. speedValue
+        else
+            hum.WalkSpeed = 16
+            speedLabel.Text = "Speed Boost: 16 (default)"
+        end
+    end
+
+    -- Spider logic
+    if spiderEnabled then
+        local char = player.Character
+        if not char then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        local humanoid = char:FindFirstChild("Humanoid")
+        if not hrp or not humanoid then return end
+
+        local rayParams = RaycastParams.new()
+        rayParams.FilterDescendantsInstances = {char}
+        rayParams.FilterType = Enum.RaycastFilterType.Blacklist
+
+        local lookVector = hrp.CFrame.LookVector
+        local rayOrigin = hrp.Position
+        local rayDirection = lookVector * 3
+
+        local raycastResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+
+        if raycastResult and raycastResult.Instance and raycastResult.Instance.CanCollide then
+            humanoid.PlatformStand = true
+            -- НЕ сбиваем WalkSpeed, только задаём вертикальную скорость
+            local currentVelocity = hrp.Velocity
+            hrp.Velocity = Vector3.new(currentVelocity.X, 50, currentVelocity.Z)
+        else
+            humanoid.PlatformStand = false
+        end
+    else
+        -- Если spider выключен, чтобы не оставалось PlatformStand = true
+        local char = player.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.PlatformStand = false
+        end
+    end
+
+    -- ... остальной код
+end)
+spiderButton.Position = UDim2.new(0, 10, 0, 190)
+spiderBindButton.Position = UDim2.new(0, 180, 0, 190)
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == flyBind.Key then
+        toggleFly()
+    elseif input.KeyCode == noclipBind.Key then
+        toggleNoclip()
+    elseif input.KeyCode == aimbotBind.Key then
+        toggleAimbot()
+    elseif input.KeyCode == Enum.KeyCode.Insert then
+        screenGui.Enabled = not screenGui.Enabled
+    end
+end)
+-- (Весь твой предыдущий код остаётся без изменений до блока aimbot)
+
+-- Aimbot logic (обновлённая логика)
+local aimbotTarget = nil
+
+runService.RenderStepped:Connect(function()
+    local char = player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChild("Humanoid")
+
+    -- Fly, noclip, speed и spider логика — оставляем без изменений...
+
+    -- Aimbot logic
+    if aimbotEnabled then
+        -- Установить цель, если она ещё не выбрана
+        if not aimbotTarget or not aimbotTarget.Parent then
+            local closest, minDist = nil, math.huge
+            local mousePos = userInputService:GetMouseLocation()
+            for _, plr in pairs(game.Players:GetPlayers()) do
+                if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    local pos, onScreen = camera:WorldToViewportPoint(plr.Character.HumanoidRootPart.Position)
+                    if onScreen then
+                        local dist = (Vector2.new(pos.X, pos.Y) - Vector2.new(mousePos.X, mousePos.Y)).Magnitude
+                        if dist < minDist then
+                            minDist = dist
+                            closest = plr.Character.HumanoidRootPart
+                        end
+                    end
+                end
+            end
+            aimbotTarget = closest
+        end
+
+        -- Если цель выбрана и валидна — целимся
+        if aimbotTarget and aimbotTarget:IsDescendantOf(workspace) then
+            local camPos = camera.CFrame.Position
+            camera.CFrame = CFrame.new(camPos, aimbotTarget.Position)
+        end
+    else
+        -- Сброс цели при выключении
+        aimbotTarget = nil
+    end
+end)
+local triggerBotEnabled = false
+local triggerBotBindKey = Enum.KeyCode.T -- по умолчанию клавиша T
+
+-- Кнопка TriggerBot
+local triggerBotToggle = Instance.new("TextButton")
+triggerBotToggle.Size = UDim2.new(0, 140, 0, 40)
+triggerBotToggle.Position = UDim2.new(0, 10, 0, 60) -- если надо, подкорректируй позицию
+triggerBotToggle.BackgroundColor3 = Color3.fromRGB(140, 60, 60)
+triggerBotToggle.Text = "TriggerBot: OFF"
+triggerBotToggle.Font = Enum.Font.GothamSemibold
+triggerBotToggle.TextSize = 22
+triggerBotToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+triggerBotToggle.Parent = combatContent
+
+triggerBotToggle.MouseButton1Click:Connect(function()
+    triggerBotEnabled = not triggerBotEnabled
+    triggerBotToggle.Text = "TriggerBot: " .. (triggerBotEnabled and "ON" or "OFF")
+end)
+
+-- Кнопка для бинда
+local function createBindButton(name, defaultKey)
+    local bind = {Key = defaultKey}
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 140, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 20
+    btn.Text = name .. ": " .. bind.Key.Name
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    btn.MouseButton1Click:Connect(function()
+        btn.Text = name .. ": Press key..."
+        local conn
+        conn = userInputService.InputBegan:Connect(function(input, gpe)
+            if not gpe and input.KeyCode ~= Enum.KeyCode.Unknown then
+                bind.Key = input.KeyCode
+                btn.Text = name .. ": " .. bind.Key.Name
+                conn:Disconnect()
+            end
+        end)
+    end)
+
+    return btn, bind
+end
+
+local triggerBotBindButton, triggerBotBind = createBindButton("TriggerBot", triggerBotBindKey)
+triggerBotBindButton.Parent = combatContent
+triggerBotBindButton.Position = UDim2.new(0, 180, 0, 60)
+
+-- Переключаем TriggerBot по бинду
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == triggerBotBind.Key then
+        triggerBotEnabled = not triggerBotEnabled
+        triggerBotToggle.Text = "TriggerBot: " .. (triggerBotEnabled and "ON" or "OFF")
+    end
+end)
+
+-- Быстрый TriggerBot с задержкой
+local lastClickTime = 0
+local clickDelay = 0.1 -- задержка между кликами в секундах (можешь уменьшить для быстрее)
+
+runService.RenderStepped:Connect(function()
+    if not triggerBotEnabled then return end
+    local now = tick()
+    if now - lastClickTime < clickDelay then return end
+
+    local mouse = player:GetMouse()
+    local target = mouse.Target
+
+    if target and target.Parent and target.Parent:FindFirstChild("Humanoid") and target.Parent ~= player.Character then
+        mouse1click()
+        lastClickTime = now
+    end
+end)
+-- ========== [HUD: Добавление в Visual вкладку] ==========
+local hudEnabled = false
+
+-- Создаем сам HUD в CoreGui (чтобы не исчезал)
+local hudGui = Instance.new("ScreenGui")
+hudGui.Name = "WexsideHUD"
+hudGui.ResetOnSpawn = false
+hudGui.IgnoreGuiInset = true
+hudGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+hudGui.Parent = game.CoreGui
+
+local hudFrame = Instance.new("Frame")
+hudFrame.Size = UDim2.new(0, 200, 0, 70)
+hudFrame.Position = UDim2.new(0, 10, 0, 10)
+hudFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+hudFrame.BorderSizePixel = 0
+hudFrame.Visible = false
+hudFrame.Parent = hudGui
+Instance.new("UICorner", hudFrame).CornerRadius = UDim.new(0, 8)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 120, 255)
+stroke.Thickness = 2
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.Parent = hudFrame
+
+local wIcon = Instance.new("TextLabel")
+wIcon.Size = UDim2.new(0, 40, 0, 40)
+wIcon.Position = UDim2.new(0, 5, 0, 5)
+wIcon.BackgroundTransparency = 1
+wIcon.Text = "W"
+wIcon.Font = Enum.Font.GothamBlack
+wIcon.TextSize = 32
+wIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+wIcon.Parent = hudFrame
+
+local nameLabel = Instance.new("TextLabel")
+nameLabel.Size = UDim2.new(0, 140, 0, 20)
+nameLabel.Position = UDim2.new(0, 50, 0, 10)
+nameLabel.BackgroundTransparency = 1
+nameLabel.Text = "Wexside"
+nameLabel.Font = Enum.Font.GothamBold
+nameLabel.TextSize = 20
+nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+nameLabel.Parent = hudFrame
+
+local timeLabel = Instance.new("TextLabel")
+timeLabel.Size = UDim2.new(0, 140, 0, 20)
+timeLabel.Position = UDim2.new(0, 50, 0, 35)
+timeLabel.BackgroundTransparency = 1
+timeLabel.Text = "--:--:--"
+timeLabel.Font = Enum.Font.Gotham
+timeLabel.TextSize = 18
+timeLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+timeLabel.TextXAlignment = Enum.TextXAlignment.Left
+timeLabel.Parent = hudFrame
+
+-- Обновляем время
+runService.RenderStepped:Connect(function()
+	local t = os.date("*t")
+	timeLabel.Text = string.format("%02d:%02d:%02d", t.hour, t.min, t.sec)
+end)
+
+-- ========== КНОПКА HUD В ПАНЕЛИ VISUAL ==========
+local hudButton = Instance.new("TextButton")
+hudButton.Size = UDim2.new(0, 140, 0, 40)
+hudButton.Position = UDim2.new(0, 10, 0, 60)
+hudButton.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+hudButton.Text = "HUD: OFF"
+hudButton.Font = Enum.Font.GothamSemibold
+hudButton.TextSize = 20
+hudButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+hudButton.Parent = visualContent
+
+hudButton.MouseButton1Click:Connect(function()
+	hudEnabled = not hudEnabled
+	hudButton.Text = "HUD: " .. (hudEnabled and "ON" or "OFF")
+	hudFrame.Visible = hudEnabled
+end)
+hudFrame.Position = UDim2.new(0, 10, 0, 10)
+hudFrame.Position = UDim2.new(0, 10, 0, 80)
+local longJumpEnabled = false
+local longJumpPower = 150 -- сила прыжка (можно менять)
+local longJumpButton = Instance.new("TextButton")
+longJumpButton.Size = UDim2.new(0, 150, 0, 40)
+longJumpButton.Position = UDim2.new(0, 10, 0, 230)  -- под spiderButton (проверь, чтоб не накладывалось)
+longJumpButton.BackgroundColor3 = Color3.fromRGB(100, 120, 140)
+longJumpButton.Text = "LongJump: OFF"
+longJumpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+longJumpButton.Font = Enum.Font.GothamSemibold
+longJumpButton.TextSize = 24
+longJumpButton.Parent = movementContent
+
+local longJumpBindButton, longJumpBind = createBindButton("LongJump", Enum.KeyCode.L)
+longJumpBindButton.Parent = movementContent
+longJumpBindButton.Position = UDim2.new(0, 180, 0, 230)
+local function toggleLongJump()
+    longJumpEnabled = not longJumpEnabled
+    longJumpButton.Text = "LongJump: " .. (longJumpEnabled and "ON" or "OFF")
+end
+
+longJumpButton.MouseButton1Click:Connect(toggleLongJump)
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == flyBind.Key then
+        toggleFly()
+    elseif input.KeyCode == noclipBind.Key then
+        toggleNoclip()
+    elseif input.KeyCode == aimbotBind.Key then
+        toggleAimbot()
+    elseif input.KeyCode == spiderBind.Key then
+        toggleSpider()
+    elseif input.KeyCode == longJumpBind.Key then
+        toggleLongJump()
+    elseif input.KeyCode == Enum.KeyCode.Insert then
+        screenGui.Enabled = not screenGui.Enabled
+    end
+end)
+runService.RenderStepped:Connect(function()
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChild("Humanoid")
+    if not hrp or not humanoid then return end
+
+    -- Остальная логика (fly, noclip, spider, speed, aimbot)...
+
+    -- LongJump logic
+    if longJumpEnabled then
+        -- Проверяем, нажата ли клавиша прыжка
+        if userInputService:IsKeyDown(Enum.KeyCode.Space) then
+            -- Если на земле (humanoid.FloorMaterial ~= Enum.Material.Air)
+            if humanoid.FloorMaterial ~= Enum.Material.Air then
+                -- Применяем силу прыжка вперед
+                local lookVector = hrp.CFrame.LookVector
+                hrp.Velocity = Vector3.new(lookVector.X * longJumpPower, 100, lookVector.Z * longJumpPower)
+            end
+        end
+    end
+end)
+userInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+
+    if input.KeyCode == flyBind.Key then
+        toggleFly()
+    elseif input.KeyCode == noclipBind.Key then
+        toggleNoclip()
+    elseif input.KeyCode == aimbotBind.Key then
+        toggleAimbot()
+    elseif input.KeyCode == spiderBind.Key then
+        toggleSpider()
+    elseif input.KeyCode == triggerBotBind.Key then
+        triggerBotEnabled = not triggerBotEnabled
+        triggerBotToggle.Text = "TriggerBot: " .. (triggerBotEnabled and "ON" or "OFF")
+    elseif input.KeyCode == Enum.KeyCode.Insert then
+        screenGui.Enabled = not screenGui.Enabled
+    end
+end)
+local player = game.Players.LocalPlayer
+local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+
+if hrp then
+    local targetPos = hrp.Position + Vector3.new(0, 5, 0) -- сдвиг вверх на 5 единиц
+    -- плавный переход с задержкой
+    for i = 1, 10 do
+        hrp.CFrame = hrp.CFrame:Lerp(CFrame.new(targetPos), 0.1)
+        wait(0.05 + math.random() * 0.02)
+    end
+end
